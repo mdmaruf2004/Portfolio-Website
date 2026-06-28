@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MD. AL MARUF — UI/UX Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --bg:#FAFAF7;
+    --canvas:#F2F1EC;
+    --ink:#14171A;
+    --muted:#6B7178;
+    --faint:#A2A7AC;
+    --line:#E2E0D8;
+    --surface:#FFFFFF;
+    --accent:#5B5EF4;
+    --accent-soft:#ECEDFD;
+    --pin:#FF5A36;
+    --pin-soft:#FFEBE4;
+    --radius:16px;
+    --font-display:'Sora', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{ color:inherit; text-decoration:none; }
+  img,svg{ display:block; }
+  ::selection{ background:var(--accent-soft); color:var(--accent); }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+  .mono{ font-family:var(--font-mono); }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--accent);
+    letter-spacing:0.02em;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{ content:'/'; color:var(--faint); }
+
+  [data-reveal]{
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  [data-reveal].is-visible{ opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    [data-reveal]{ opacity:1; transform:none; transition:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ============ NAV ============ */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(250,250,247,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav__inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px;
+    max-width:1180px; margin:0 auto;
+  }
+  .logo{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:15px; }
+  .logo__mark{
+    width:30px; height:30px; border-radius:8px;
+    background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700;
+  }
+  .nav__links{ display:flex; align-items:center; gap:28px; font-size:13.5px; font-weight:500; color:var(--muted); }
+  .nav__links a{ position:relative; padding:4px 0; }
+  .nav__links a.is-active{ color:var(--ink); }
+  .nav__links a.is-active::after{
+    content:''; position:absolute; left:0; right:0; bottom:-2px; height:2px; background:var(--accent); border-radius:2px;
+  }
+  .nav__cta{
+    font-size:13px; font-weight:600; padding:9px 16px; border-radius:9px;
+    background:var(--ink); color:var(--bg);
+  }
+  .nav__toggle{ display:none; }
+  @media (max-width:760px){
+    .nav__links{ display:none; }
+    .nav__toggle{ display:block; }
+  }
+
+  /* ============ HERO / ARTBOARD ============ */
+  .hero{
+    padding:56px 32px 0;
+    max-width:1180px; margin:0 auto;
+  }
+  .artboard{
+    position:relative;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:
+      linear-gradient(var(--canvas) 1px, transparent 1px) 0 0/100% 28px,
+      linear-gradient(90deg, var(--canvas) 1px, transparent 1px) 0 0/28px 100%,
+      var(--surface);
+    background-size:28px 28px;
+    background-blend-mode:normal;
+    padding:60px 48px 70px;
+    overflow:hidden;
+  }
+  .artboard::before, .artboard::after{
+    content:'';
+    position:absolute;
+    width:14px; height:14px;
+    border:2px solid var(--accent);
+  }
+  .artboard::before{ top:18px; left:18px; border-right:none; border-bottom:none; }
+  .artboard::after{ bottom:18px; right:18px; border-left:none; border-top:none; }
+  .corner-tl, .corner-br{
+    position:absolute; width:14px; height:14px; border:2px solid var(--accent);
+  }
+  .corner-tr{ position:absolute; top:18px; right:18px; width:14px; height:14px; border:2px solid var(--accent); border-left:none; border-bottom:none; }
+  .corner-bl{ position:absolute; bottom:18px; left:18px; width:14px; height:14px; border:2px solid var(--accent); border-right:none; border-top:none; }
+
+  .artboard__meta{
+    position:absolute; top:18px; left:42px;
+    font-family:var(--font-mono); font-size:11px; color:var(--faint);
+  }
+  .artboard__layers{
+    position:absolute; top:18px; right:42px;
+    font-family:var(--font-mono); font-size:11px; color:var(--faint);
+    display:flex; align-items:center; gap:6px;
+  }
+  .coord-readout{
+    position:fixed;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:3px 7px;
+    border-radius:6px;
+    pointer-events:none;
+    z-index:60;
+    opacity:0;
+    transition:opacity .15s ease;
+    white-space:nowrap;
+  }
+  @media (max-width:760px){ .coord-readout{ display:none; } }
+
+  .hero__avail{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:12.5px; color:var(--muted); font-weight:500;
+    background:var(--canvas); border:1px solid var(--line);
+    padding:6px 12px; border-radius:999px;
+    margin-bottom:24px;
+  }
+  .hero__avail .dot{ width:7px; height:7px; border-radius:50%; background:#34C77B; }
+
+  .hero h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(40px, 6.2vw, 74px);
+    line-height:1.04;
+    letter-spacing:-0.015em;
+    max-width:880px;
+  }
+  .hero h1 .hl{ color:var(--accent); }
+  .hero__sub{
+    margin-top:22px;
+    font-size:17px;
+    color:var(--muted);
+    max-width:520px;
+    line-height:1.6;
+  }
+  .hero__actions{ display:flex; gap:12px; margin-top:32px; flex-wrap:wrap; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:14px; font-weight:600;
+    padding:13px 22px; border-radius:11px;
+    cursor:pointer; border:1px solid transparent;
+  }
+  .btn--primary{ background:var(--ink); color:var(--bg); }
+  .btn--primary:hover{ background:var(--accent); }
+  .btn--ghost{ background:transparent; border-color:var(--line); color:var(--ink); }
+  .btn--ghost:hover{ border-color:var(--ink); }
+  .btn svg{ width:14px; height:14px; }
+
+  .hero__name-tag{
+    margin-top:46px;
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--font-mono); font-size:11px; color:var(--faint);
+  }
+  .hero__name-tag span.layer{
+    background:var(--canvas); border:1px solid var(--line); padding:3px 8px; border-radius:6px;
+  }
+
+  /* ============ STATS STRIP ============ */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:16px;
+    margin:48px 0 0;
+    overflow:hidden;
+  }
+  .stat{ background:var(--surface); padding:24px 22px; }
+  .stat__num{ font-family:var(--font-display); font-weight:700; font-size:28px; }
+  .stat__label{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+  @media (max-width:760px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ============ SECTIONS ============ */
+  section{ padding:96px 0; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:44px; flex-wrap:wrap; gap:16px; }
+  .section-head h2{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(28px,3.4vw,38px); letter-spacing:-0.01em;
+  }
+  .section-head p{ color:var(--muted); font-size:14.5px; max-width:420px; }
+
+  /* ============ WORK GRID ============ */
+  .work-grid{ display:flex; flex-direction:column; gap:18px; }
+  .project{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:var(--surface);
+    transition:border-color .2s ease;
+  }
+  .project:hover{ border-color:var(--accent); }
+  .project__visual{
+    background:var(--canvas);
+    padding:34px;
+    display:flex; align-items:center; justify-content:center;
+    border-right:1px solid var(--line);
+  }
+  .project__visual svg{ width:100%; height:auto; max-width:340px; }
+  .project__body{ padding:34px 36px; display:flex; flex-direction:column; }
+  .project__outcome{
+    font-family:var(--font-display); font-weight:600; font-size:17px; color:var(--accent);
+    margin-bottom:10px; line-height:1.4;
+  }
+  .project__title{ font-family:var(--font-display); font-weight:700; font-size:23px; margin-bottom:8px; }
+  .project__desc{ font-size:14px; color:var(--muted); line-height:1.65; margin-bottom:22px; }
+  .project__spec{
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:14px; margin-top:auto;
+    border-top:1px solid var(--line); padding-top:16px;
+  }
+  .spec__label{ font-family:var(--font-mono); font-size:10px; color:var(--faint); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; }
+  .spec__value{ font-size:12.5px; font-weight:600; }
+  @media (max-width:860px){
+    .project{ grid-template-columns:1fr; }
+    .project__visual{ border-right:none; border-bottom:1px solid var(--line); }
+    .project__spec{ grid-template-columns:1fr 1fr; }
+  }
+
+  /* ============ PROCESS ============ */
+  .process{ display:flex; gap:0; flex-wrap:wrap; }
+  .pstep{
+    flex:1; min-width:180px;
+    padding:24px 20px 0;
+    position:relative;
+  }
+  .pstep:not(:last-child)::after{
+    content:'→';
+    position:absolute; top:24px; right:-6px;
+    color:var(--faint); font-size:14px;
+  }
+  @media (max-width:900px){ .pstep:not(:last-child)::after{ display:none; } }
+  .pstep__num{ font-family:var(--font-mono); font-size:11px; color:var(--accent); margin-bottom:10px; }
+  .pstep__title{ font-family:var(--font-display); font-weight:600; font-size:16px; margin-bottom:8px; }
+  .pstep__desc{ font-size:13px; color:var(--muted); line-height:1.6; }
+
+  /* ============ ABOUT ============ */
+  .about{ display:grid; grid-template-columns:280px 1fr; gap:48px; align-items:start; }
+  .about__avatar{
+    width:100%; aspect-ratio:1; border-radius:18px;
+    background:linear-gradient(155deg, var(--accent), #2D2FBE);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:64px; color:#fff;
+  }
+  .about__bio p{ font-size:16px; line-height:1.75; color:var(--muted); margin-bottom:16px; max-width:560px; }
+  .about__bio strong{ color:var(--ink); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
+  .chip{
+    font-size:12.5px; font-weight:500; padding:7px 13px; border-radius:999px;
+    background:var(--canvas); border:1px solid var(--line); color:var(--ink);
+  }
+  @media (max-width:760px){ .about{ grid-template-columns:1fr; } .about__avatar{ max-width:160px; aspect-ratio:1; } }
+
+  /* ============ TESTIMONIALS ============ */
+  .pins{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .pin{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:22px; position:relative;
+  }
+  .pin__mark{
+    width:24px; height:24px; border-radius:50%;
+    background:var(--pin); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; margin-bottom:14px;
+  }
+  .pin__quote{ font-size:14px; line-height:1.65; color:var(--ink); margin-bottom:16px; }
+  .pin__who{ font-size:12.5px; color:var(--muted); }
+  .pin__who b{ color:var(--ink); }
+  .pin-note{
+    font-family:var(--font-mono); font-size:11.5px; color:var(--faint);
+    margin-top:18px;
+  }
+  @media (max-width:860px){ .pins{ grid-template-columns:1fr; } }
+
+  /* ============ CONTACT / FOOTER ============ */
+  .contact-panel{
+    background:var(--ink); color:var(--bg);
+    border-radius:24px;
+    padding:64px 56px;
+    text-align:center;
+  }
+  .contact-panel .eyebrow{ justify-content:center; color:#8E90F7; }
+  .contact-panel h2{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(30px,4.4vw,48px);
+    letter-spacing:-0.015em; margin-bottom:18px;
+  }
+  .contact-panel p{ color:#A7ABB3; max-width:440px; margin:0 auto 32px; font-size:15px; line-height:1.6; }
+  .contact-actions{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .contact-panel .btn--primary{ background:var(--accent); }
+  .contact-panel .btn--ghost{ border-color:#3A3D44; color:var(--bg); }
+  .socials{ display:flex; gap:14px; justify-content:center; margin-top:36px; }
+  .social-link{
+    width:38px; height:38px; border-radius:10px; border:1px solid #2C2F36;
+    display:flex; align-items:center; justify-content:center; color:#A7ABB3;
+  }
+  .social-link:hover{ border-color:var(--accent); color:#fff; }
+  .social-link svg{ width:16px; height:16px; }
+
+  footer{
+    padding:28px 0 50px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12.5px; color:var(--faint);
+    flex-wrap:wrap; gap:10px;
+  }
+  footer .mono{ color:var(--faint); }
+
+</style>
+</head>
+<body>
+
+<div class="coord-readout" id="coordReadout">x:0 y:0</div>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav__inner">
+    <div class="logo"><span class="logo__mark">M</span> AL MARUF</div>
+    <div class="nav__links" id="navLinks">
+      <a href="#work" data-link="work">Work</a>
+      <a href="#process" data-link="process">Process</a>
+      <a href="#about" data-link="about">About</a>
+      <a href="#contact" data-link="contact">Contact</a>
+    </div>
+    <a href="#contact" class="nav__cta">Let's talk</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <div class="artboard" id="artboard">
+    <div class="corner-tl"></div>
+    <div class="corner-tr"></div>
+    <div class="corner-bl"></div>
+    <div class="corner-br"></div>
+    <div class="artboard__meta">Frame · 1180×640 · 100%</div>
+    <div class="artboard__layers">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Layers · 6
+    </div>
+
+    <span class="hero__avail"><span class="dot"></span> Open to freelance &amp; full-time roles</span>
+
+    <h1>Designing interfaces people<br>actually <span class="hl">trust</span> &amp; understand.</h1>
+    <p class="hero__sub">I'm Al Maruf, a UI/UX designer based in Bangladesh, focused on fintech, healthcare and SaaS products — turning complicated systems into interfaces that feel obvious on the first try.</p>
+
+    <div class="hero__actions">
+      <a href="#work" class="btn btn--primary">View selected work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#" class="btn btn--ghost">Download CV <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></a>
+    </div>
+
+    <div class="hero__name-tag">
+      <span class="layer">Hero / Heading</span>
+      <span>·</span>
+      <span>auto-layout, 24px gap</span>
+    </div>
+  </div>
+
+  <div class="stats" data-reveal>
+    <div class="stat"><div class="stat__num">5+</div><div class="stat__label">Years designing products</div></div>
+    <div class="stat"><div class="stat__num">20+</div><div class="stat__label">Shipped projects</div></div>
+    <div class="stat"><div class="stat__num">3</div><div class="stat__label">Industries — fintech, health, SaaS</div></div>
+    <div class="stat"><div class="stat__num">99%</div><div class="stat__label">Client repeat / referral rate</div></div>
+  </div>
+</div>
+
+<!-- ============ WORK ============ -->
+<section id="work" class="wrap">
+  <div class="section-head" data-reveal>
+    <div>
+      <div class="eyebrow">Section · 02 — Selected work</div>
+      <h2>A few systems I've shipped</h2>
+    </div>
+    <p>Three products, three very different trust problems — moving money, managing health, and making sense of data.</p>
+  </div>
+
+  <div class="work-grid">
+
+    <!-- Project 1 -->
+    <div class="project" data-reveal>
+      <div class="project__visual">
+        <svg viewBox="0 0 320 220" fill="none">
+          <rect x="0" y="0" width="320" height="220" rx="12" fill="#FFFFFF" stroke="#E2E0D8"/>
+          <rect x="16" y="16" width="80" height="10" rx="3" fill="#5B5EF4"/>
+          <rect x="16" y="36" width="288" height="44" rx="10" fill="#ECEDFD"/>
+          <circle cx="36" cy="58" r="10" fill="#5B5EF4"/>
+          <rect x="54" y="50" width="120" height="6" rx="3" fill="#5B5EF4" opacity="0.6"/>
+          <rect x="54" y="62" width="80" height="6" rx="3" fill="#5B5EF4" opacity="0.3"/>
+          <rect x="16" y="92" width="288" height="44" rx="10" fill="#F2F1EC"/>
+          <circle cx="36" cy="114" r="10" fill="#A2A7AC"/>
+          <rect x="54" y="106" width="140" height="6" rx="3" fill="#6B7178" opacity="0.5"/>
+          <rect x="54" y="118" width="90" height="6" rx="3" fill="#6B7178" opacity="0.25"/>
+          <rect x="16" y="148" width="288" height="44" rx="10" fill="#F2F1EC"/>
+          <circle cx="36" cy="170" r="10" fill="#A2A7AC"/>
+          <rect x="54" y="162" width="110" height="6" rx="3" fill="#6B7178" opacity="0.5"/>
+          <rect x="54" y="174" width="70" height="6" rx="3" fill="#6B7178" opacity="0.25"/>
+        </svg>
+      </div>
+      <div class="project__body">
+        <div class="project__outcome">Cut average patient reply time by 28%</div>
+        <div class="project__title">Sehat — Patient messaging system</div>
+        <p class="project__desc">A hospital app's in-app chat felt bolted-on and didn't match the rest of the product. I rebuilt the messaging system inside the existing design language — same type scale, same color tokens — so patients and care teams could message each other without it ever feeling like a different app.</p>
+        <div class="project__spec">
+          <div><div class="spec__label">Role</div><div class="spec__value">Product Designer</div></div>
+          <div><div class="spec__label">Tools</div><div class="spec__value">Figma, HTML proto</div></div>
+          <div><div class="spec__label">Timeline</div><div class="spec__value">5 weeks</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="project" data-reveal>
+      <div class="project__visual">
+        <svg viewBox="0 0 320 220" fill="none">
+          <rect x="0" y="0" width="320" height="220" rx="12" fill="#14171A"/>
+          <rect x="16" y="16" width="60" height="8" rx="3" fill="#5B5EF4"/>
+          <rect x="16" y="36" width="90" height="38" rx="8" fill="#1E2127"/>
+          <rect x="116" y="36" width="90" height="38" rx="8" fill="#1E2127"/>
+          <rect x="216" y="36" width="88" height="38" rx="8" fill="#1E2127"/>
+          <rect x="26" y="46" width="40" height="6" rx="3" fill="#5B5EF4"/>
+          <rect x="126" y="46" width="40" height="6" rx="3" fill="#34C77B"/>
+          <rect x="226" y="46" width="40" height="6" rx="3" fill="#FF5A36"/>
+          <polyline points="16,150 50,130 84,140 118,110 152,118 186,95 220,105 254,80 288,90" fill="none" stroke="#5B5EF4" stroke-width="3"/>
+          <rect x="16" y="170" width="288" height="34" rx="8" fill="#1E2127"/>
+          <rect x="26" y="182" width="120" height="6" rx="3" fill="#6B7178"/>
+          <rect x="250" y="182" width="40" height="6" rx="3" fill="#34C77B"/>
+        </svg>
+      </div>
+      <div class="project__body">
+        <div class="project__outcome">Cut compliance alert review time by 45%</div>
+        <div class="project__title">Probaho — Fintech operations console</div>
+        <p class="project__desc">A mobile-money operations team was triaging fraud alerts in a spreadsheet. I designed a console that surfaces risk by severity, keeps every transaction status legible at a glance, and gives compliance staff a queue instead of a search bar.</p>
+        <div class="project__spec">
+          <div><div class="spec__label">Role</div><div class="spec__value">UX Lead</div></div>
+          <div><div class="spec__label">Tools</div><div class="spec__value">Figma, Chart.js</div></div>
+          <div><div class="spec__label">Timeline</div><div class="spec__value">7 weeks</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="project" data-reveal>
+      <div class="project__visual">
+        <svg viewBox="0 0 320 220" fill="none">
+          <rect x="0" y="0" width="320" height="220" rx="12" fill="#FFFFFF" stroke="#E2E0D8"/>
+          <rect x="16" y="16" width="288" height="50" rx="10" fill="#F2F1EC"/>
+          <rect x="28" y="30" width="60" height="22" rx="6" fill="#5B5EF4" opacity="0.85"/>
+          <rect x="98" y="30" width="60" height="22" rx="6" fill="#ECEDFD"/>
+          <rect x="168" y="30" width="60" height="22" rx="6" fill="#ECEDFD"/>
+          <rect x="16" y="78" width="138" height="126" rx="10" fill="#F2F1EC"/>
+          <circle cx="85" cy="141" r="44" fill="none" stroke="#5B5EF4" stroke-width="14" stroke-dasharray="120 160"/>
+          <circle cx="85" cy="141" r="44" fill="none" stroke="#34C77B" stroke-width="14" stroke-dasharray="60 220" stroke-dashoffset="-120"/>
+          <rect x="166" y="78" width="138" height="60" rx="10" fill="#F2F1EC"/>
+          <rect x="178" y="120" width="14" height="10" fill="#5B5EF4"/>
+          <rect x="198" y="108" width="14" height="22" fill="#5B5EF4"/>
+          <rect x="218" y="96" width="14" height="34" fill="#5B5EF4"/>
+          <rect x="238" y="104" width="14" height="26" fill="#5B5EF4"/>
+          <rect x="258" y="90" width="14" height="40" fill="#5B5EF4"/>
+          <rect x="166" y="146" width="138" height="58" rx="10" fill="#F2F1EC"/>
+          <rect x="178" y="158" width="100" height="6" rx="3" fill="#6B7178" opacity="0.5"/>
+          <rect x="178" y="170" width="70" height="6" rx="3" fill="#6B7178" opacity="0.3"/>
+          <rect x="178" y="182" width="90" height="6" rx="3" fill="#6B7178" opacity="0.3"/>
+        </svg>
+      </div>
+      <div class="project__body">
+        <div class="project__outcome">Cut report-building time from 2 hours to 10 minutes</div>
+        <div class="project__title">Orbit — B2B analytics dashboard</div>
+        <p class="project__desc">A SaaS team's stakeholders were exporting raw data into slide decks every week. I designed a KPI dashboard with sensible defaults and drill-down, so the report people actually needed was already on screen.</p>
+        <div class="project__spec">
+          <div><div class="spec__label">Role</div><div class="spec__value">Product Designer</div></div>
+          <div><div class="spec__label">Tools</div><div class="spec__value">Figma, Chart.js</div></div>
+          <div><div class="spec__label">Timeline</div><div class="spec__value">4 weeks</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section id="process" class="wrap">
+  <div class="section-head" data-reveal>
+    <div>
+      <div class="eyebrow">Section · 03 — How I work</div>
+      <h2>Five steps, no shortcuts</h2>
+    </div>
+    <p>The order changes per project, but I don't skip steps to save time — that's where avoidable mistakes get made.</p>
+  </div>
+
+  <div class="process" data-reveal>
+    <div class="pstep">
+      <div class="pstep__num">01</div>
+      <div class="pstep__title">Discover</div>
+      <div class="pstep__desc">Talk to the people who'll actually use it, and the people who'll have to support it.</div>
+    </div>
+    <div class="pstep">
+      <div class="pstep__num">02</div>
+      <div class="pstep__title">Define</div>
+      <div class="pstep__desc">Turn findings into one clear problem statement everyone on the team agrees on.</div>
+    </div>
+    <div class="pstep">
+      <div class="pstep__num">03</div>
+      <div class="pstep__title">Design</div>
+      <div class="pstep__desc">Low-fidelity first, inside the existing design system wherever one exists.</div>
+    </div>
+    <div class="pstep">
+      <div class="pstep__num">04</div>
+      <div class="pstep__title">Validate</div>
+      <div class="pstep__desc">Put it in front of real users before it's expensive to change.</div>
+    </div>
+    <div class="pstep">
+      <div class="pstep__num">05</div>
+      <div class="pstep__title">Ship</div>
+      <div class="pstep__desc">Hand off with specs, edge cases and content — not just a Figma link.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="wrap">
+  <div class="section-head" data-reveal>
+    <div>
+      <div class="eyebrow">Section · 04 — About</div>
+      <h2>A bit about me</h2>
+    </div>
+  </div>
+
+  <div class="about" data-reveal>
+    <div class="about__avatar">AM</div>
+    <div class="about__bio">
+      <p>I'm <strong>Al Maruf</strong>, a UI/UX designer based in Bangladesh. Most of my work sits at the intersection of <strong>fintech, healthcare, and B2B SaaS</strong> — three industries where the cost of a confusing interface isn't a bad review, it's a customer who can't get their medicine, their money, or their report on time.</p>
+      <p>I work mostly in Figma, but I prototype in real HTML and CSS whenever a static mockup won't tell the truth about how something actually behaves. I care less about an interface looking clever and more about whether someone's grandmother could use it without calling for help.</p>
+      <div class="chips">
+        <span class="chip">Figma</span>
+        <span class="chip">Design Systems</span>
+        <span class="chip">Material Design 3</span>
+        <span class="chip">Prototyping (HTML/CSS)</span>
+        <span class="chip">Data Visualization</span>
+        <span class="chip">User Research</span>
+        <span class="chip">Accessibility</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="wrap">
+  <div class="section-head" data-reveal>
+    <div>
+      <div class="eyebrow">Section · 05 — What people say</div>
+      <h2>From people I've worked with</h2>
+    </div>
+  </div>
+
+  <div class="pins" data-reveal>
+    <div class="pin">
+      <div class="pin__mark">“</div>
+      <p class="pin__quote">Maruf is the rare designer who asks "what happens when this fails" before anyone else in the room does. Our error states are better for it.</p>
+      <div class="pin__who"><b>Product Lead</b> · Healthcare startup</div>
+    </div>
+    <div class="pin">
+      <div class="pin__mark">“</div>
+      <p class="pin__quote">He redesigned our risk dashboard and our compliance team stopped missing alerts within the first week. That's the whole review, honestly.</p>
+      <div class="pin__who"><b>Engineering Manager</b> · Payments company</div>
+    </div>
+    <div class="pin">
+      <div class="pin__mark">“</div>
+      <p class="pin__quote">Fast, but never careless. He'll push back on a deadline if it means shipping something half-tested.</p>
+      <div class="pin__who"><b>Founder</b> · B2B SaaS</div>
+    </div>
+  </div>
+  <div class="pin-note">Note — placeholder quotes. Swap in real client names and roles before publishing.</div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" class="wrap">
+  <div class="contact-panel" data-reveal>
+    <div class="eyebrow">Section · 06 — Export</div>
+    <h2>Let's build something people trust.</h2>
+    <p>Open to freelance projects and full-time roles. If you've got a fintech, healthcare, or SaaS interface that needs work, I'd like to hear about it.</p>
+    <div class="contact-actions">
+      <a href="mailto:hello@almaruf.design" class="btn btn--primary">hello@almaruf.design</a>
+      <a href="#" class="btn btn--ghost">Download résumé</a>
+    </div>
+    <div class="socials">
+      <a href="#" class="social-link" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7M7 7v.01M12 17v-4.5a2 2 0 0 1 4 0V17M12 12.5V17"/></svg></a>
+      <a href="#" class="social-link" aria-label="Behance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="8" height="12" rx="2"/><path d="M3 12h8"/><path d="M15 14a4 4 0 1 0 4.9 4.6"/><path d="M14 11h6"/></svg></a>
+      <a href="#" class="social-link" aria-label="Dribbble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M4 9c4 1.5 12 1.5 16 0M4.5 16c4-2.5 11-3 15 0M9 3.5c2.5 4 3.5 12 1 17"/></svg></a>
+    </div>
+  </div>
+
+  <footer>
+    <span>© 2026 MD. AL MARUF. All rights reserved.</span>
+    <span class="mono">Built with Figma, HTML &amp; care.</span>
+  </footer>
+</section>
+
+<script>
+// Cursor coordinate readout inside the hero artboard (decorative, design-tool nod)
+const artboard = document.getElementById('artboard');
+const readout = document.getElementById('coordReadout');
+if (window.matchMedia('(pointer: fine)').matches) {
+  artboard.addEventListener('mousemove', (e) => {
+    const rect = artboard.getBoundingClientRect();
+    const x = Math.round(e.clientX - rect.left);
+    const y = Math.round(e.clientY - rect.top);
+    readout.textContent = `x:${x} y:${y}`;
+    readout.style.left = (e.clientX + 14) + 'px';
+    readout.style.top = (e.clientY + 14) + 'px';
+    readout.style.opacity = '1';
+  });
+  artboard.addEventListener('mouseleave', () => { readout.style.opacity = '0'; });
+}
+
+// Scroll-spy for nav links
+const sections = ['work','process','about','contact'].map(id => document.getElementById(id));
+const links = document.querySelectorAll('.nav__links a');
+function onScroll(){
+  let current = sections[0]?.id;
+  sections.forEach(sec => {
+    if (sec && window.scrollY >= sec.offsetTop - 140) current = sec.id;
+  });
+  links.forEach(link => link.classList.toggle('is-active', link.dataset.link === current));
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+// Reveal on scroll
+const revealEls = document.querySelectorAll('[data-reveal]');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('is-visible');
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
